@@ -1,0 +1,141 @@
+// Classic script + dynamic import, so index.html also works opened from disk.
+(async () => {
+  const stage = document.getElementById('stage');
+  const views = document.getElementById('views');
+  let T, renderer;
+  try {
+    T = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js');
+    renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
+  } catch { return; } // the SVG drawing stays as the fallback
+
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const scene = new T.Scene();
+  const camera = new T.PerspectiveCamera(35, 1, 0.1, 100);
+  const sun = new T.DirectionalLight(0xfff2d6, 1.8);
+  sun.position.set(6, 10, 7);
+  scene.add(new T.HemisphereLight(0xeef4f2, 0x0a2c40, 1.6), sun);
+
+  const house = new T.Group();
+  house.rotation.y = -0.65;
+  scene.add(house);
+  const grid = new T.GridHelper(12, 12, 0x7fa9b8, 0x7fa9b8);
+  grid.material.transparent = true;
+  grid.material.opacity = 0.25;
+  grid.position.y = -0.35;
+  house.add(grid);
+
+  // Named stages, ready for the scroll sequence in Phase 3.
+  const stages = {};
+  for (const n of ['foundation', 'walls', 'trusses', 'sheets']) house.add(stages[n] = new T.Group());
+
+  const faces = [], edges = [];
+  function part(group, geometry, color) {
+    const face = new T.MeshLambertMaterial({ color, polygonOffset: true, polygonOffsetFactor: 1 });
+    const edge = new T.LineBasicMaterial({ color: 0x7fa9b8, transparent: true });
+    const mesh = new T.Mesh(geometry, face);
+    mesh.add(new T.LineSegments(new T.EdgesGeometry(geometry), edge));
+    stages[group].add(mesh);
+    faces.push(face); edges.push(edge);
+    return mesh;
+  }
+  const path = (points, P = T.Shape) => new P(points.map(([x, y]) => new T.Vector2(x, y)));
+  const box = (x, y, w, h) => path([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], T.Path);
+  const wall = (outline, holes) => {
+    const shape = path(outline);
+    shape.holes = holes;
+    return new T.ExtrudeGeometry(shape, { depth: 0.2, bevelEnabled: false });
+  };
+
+  part('foundation', new T.BoxGeometry(4.3, 0.35, 6.3), 0x7d7a72).position.y = -0.175;
+
+  const gable = [[-2, 0], [2, 0], [2, 2.2], [0, 3.6], [-2, 2.2]];
+  part('walls', wall(gable, [box(-0.5, 0.02, 1, 1.7)]), 0xbdb7a9).position.z = 2.8;
+  part('walls', wall(gable, [box(-0.6, 0.9, 1.2, 0.9)]), 0xbdb7a9).position.z = -3;
+  const side = [[-2.8, 0], [2.8, 0], [2.8, 2.2], [-2.8, 2.2]];
+  for (const x of [1.8, -2]) {
+    const m = part('walls', wall(side, [box(-1.9, 0.9, 1.2, 0.9), box(0.7, 0.9, 1.2, 0.9)]), 0xaaa497);
+    m.rotation.y = Math.PI / 2;
+    m.position.x = x;
+  }
+
+  const timber = [];
+  for (let z = -2.8; z <= 2.81; z += 1.4) {
+    for (const [a, b] of [[[-2, 2.2], [2, 2.2]], [[-2, 2.2], [0, 3.6]], [[0, 3.6], [2, 2.2]], [[0, 2.2], [0, 3.6]]])
+      timber.push(new T.Vector3(...a, z), new T.Vector3(...b, z));
+  }
+  stages.trusses.add(new T.LineSegments(
+    new T.BufferGeometry().setFromPoints(timber),
+    new T.LineBasicMaterial({ color: 0xf2c230 })));
+
+  const pitch = Math.atan(0.7);
+  for (const s of [-1, 1]) {
+    const m = part('sheets', new T.BoxGeometry(2.83, 0.07, 6.6), 0x8b3f36);
+    m.position.set(s * 1.15, 2.85, 0);
+    m.rotation.z = -s * pitch;
+  }
+
+  // k: 0 = drawing, 1 = built. All materials fade together.
+  let k = 0, target = 0, queued = false;
+  function paint() {
+    for (const m of faces) {
+      const see = k < 1;
+      if (m.transparent !== see) { m.transparent = see; m.needsUpdate = true; }
+      m.opacity = 0.05 + 0.95 * k;
+      m.depthWrite = k > 0.5;
+    }
+    for (const m of edges) m.opacity = 1 - 0.7 * k;
+  }
+  let last = 0;
+  function frame(now) {
+    queued = false;
+    const step = Math.min(now - last, 50) / 450;
+    last = now;
+    if (k !== target) {
+      k = calm ? target : target > k ? Math.min(target, k + step) : Math.max(target, k - step);
+      paint();
+      draw();
+    }
+    renderer.render(scene, camera);
+  }
+  function draw() {
+    if (!queued) { queued = true; requestAnimationFrame(frame); }
+  }
+
+  const canvas = renderer.domElement;
+  canvas.tabIndex = 0;
+  canvas.setAttribute('role', 'img');
+  canvas.setAttribute('aria-label', '3D model of a stone house. Use left and right arrow keys to turn it.');
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  stage.replaceChildren(canvas);
+  views.hidden = false;
+
+  new ResizeObserver(() => {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    const d = 15.5 * Math.max(1, 1.25 / camera.aspect);
+    camera.position.set(0, 1.4 + d * 0.33, d);
+    camera.lookAt(0, 1.4, 0);
+    camera.updateProjectionMatrix();
+    draw();
+  }).observe(stage);
+
+  const turn = a => { house.rotation.y += a; draw(); };
+  let x = null;
+  canvas.addEventListener('pointerdown', e => { x = e.clientX; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => { if (x !== null) { turn((e.clientX - x) * 0.01); x = e.clientX; } });
+  for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, () => { x = null; });
+  canvas.addEventListener('keydown', e => {
+    const a = { ArrowLeft: -0.2, ArrowRight: 0.2 }[e.key];
+    if (a) { e.preventDefault(); turn(a); }
+  });
+  views.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    target = +b.dataset.view;
+    for (const o of views.querySelectorAll('button')) o.setAttribute('aria-pressed', o === b);
+    last = performance.now();
+    draw();
+  });
+  paint();
+})();

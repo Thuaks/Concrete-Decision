@@ -29,6 +29,7 @@
       <p class="lead">Stone homes and small commercial blocks around Nanyuki, planned for the soil, the rain and your budget.</p>
       <a class="btn" href="#contact">Request a site visit</a>
     </div>
+    <div class="house">
     <div class="stage" id="stage">
       <svg viewBox="0 0 400 320" role="img" aria-label="Line drawing of a gable-roofed stone house">
         <g fill="none" stroke="currentColor" stroke-width="1.5">
@@ -37,6 +38,12 @@
           <path d="M50 295h180M50 287v16M230 287v16" opacity=".6"/>
         </g>
       </svg>
+    </div>
+    <div class="views" id="views" hidden>
+      <button type="button" data-view="0" aria-pressed="true">Drawing</button>
+      <button type="button" data-view="1" aria-pressed="false">Built</button>
+      <span>Drag or use arrow keys to turn</span>
+    </div>
     </div>
   </section>
 
@@ -81,5 +88,6 @@
   </section>
 </main>
 <footer><div class="wrap">Ewaso Build Co., Nanyuki, Kenya</div></footer>
+<script src="main.js" defer></script>
 </body>
 </html>
