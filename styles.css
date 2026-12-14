@@ -90,3 +90,31 @@ footer{background:linear-gradient(to bottom,var(--bg),color-mix(in srgb,var(--bg
 }
 @media (prefers-reduced-motion:reduce){.hero::before{transform:none}}
 @keyframes rise{from{opacity:0;translate:0 2rem}}
+@media (min-width:52rem){
+  .side{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:4rem;align-items:start}
+  .side>h2,.side>div:first-child{position:sticky;top:2rem}
+  .projects li{grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:4rem}
+  .steps{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+.rows>div{grid-template-columns:minmax(0,1fr);padding-block:0 2.5rem}
+.rows dt{font-size:2.25rem}
+.steps li::before{display:block;padding-bottom:.75rem;background:linear-gradient(90deg,var(--ink),transparent) bottom/100% 3px no-repeat}
+.intro{margin-top:-1.5rem}
+.projects li{align-items:center}
+.projects svg{width:100%;max-width:24rem;fill:none;stroke:var(--line);stroke-width:1.2;transition:stroke .3s ease}
+.projects li:hover svg{stroke:var(--accent)}
+.contact .lead{margin-top:-1rem;overflow-wrap:anywhere}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:1.25rem}
+.full{grid-column:1/-1}
+label{display:grid;gap:.4rem;font-weight:500;align-content:start}
+input,select,textarea{font:inherit;width:100%;min-width:0;background:var(--paper);color:var(--ink);border:2px solid transparent;border-radius:4px;padding:.7rem .8rem}
+button.btn,.alt{font:600 1.0625rem var(--body);border:0;cursor:pointer}
+.alt{white-space:nowrap;background:var(--surface);color:var(--text);padding:.95rem 1.5rem;border-radius:4px}
+.alt:hover{background:var(--surface-raised)}
+.note{color:var(--muted);font-size:1rem}
+.projects img{display:block;width:100%;height:auto}
+@media (min-width:52rem){.projects li{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+.spec{margin-top:1.25rem;display:grid;gap:.15rem}
+.spec dt{font:600 1rem var(--body);color:var(--text);margin-top:.6rem}
+.projects img{max-width:24rem;margin-inline:auto}
+@media (min-width:52rem){.projects li{grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:3rem}}

@@ -4,7 +4,7 @@
   const views = document.getElementById('views');
   let T, make;
   try {
-    T = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js');
+    T = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js');
     make = () => new T.WebGLRenderer({ antialias: true, alpha: true });
     make().dispose();
   } catch { return; } // the SVG drawing stays as the fallback

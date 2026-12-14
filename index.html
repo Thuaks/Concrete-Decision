@@ -10,6 +10,13 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Concrete Decision Builders">
 <meta property="og:description" content="We build on Laikipia ground, from foundation to roof.">
+<meta property="og:image" content="https://thuaks.github.io/Concrete-Decision/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Concrete Decision Builders, with a 3D model of a stone bungalow">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230A2C40'/><path d='M6 27V15L16 6l10 9v12z' fill='%23F2C230'/></svg>">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <meta property="og:url" content="https://thuaks.github.io/Concrete-Decision/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -64,7 +71,7 @@
     </div>
   </section>
 
-  <section id="services" class="wrap block">
+  <section id="services" class="wrap block side">
     <h2>What we build</h2>
     <dl class="rows">
       <div><dt>Dressed-stone homes</dt><dd>Two to five bedroom houses in machine-cut or hand-dressed stone, with ring beams and damp-proofing.</dd></div>
@@ -87,24 +94,37 @@
   </section>
 
   <section id="projects" class="wrap block">
-    <h2>Sample projects</h2>
+    <h2>Typical builds</h2>
+    <p class="lead intro">Examples of what we can price for you, to adjust to your plot.</p>
     <ul class="projects">
-      <li><h3>Three-bedroom bungalow</h3><p>Nanyuki. Dressed stone, steel trusses, 10,000 litre tank.</p></li>
-      <li><h3>Six-unit rental block</h3><p>Timau. Raft foundation, shared water storage.</p></li>
-      <li><h3>Farm store and office</h3><p>Rumuruti. Wide-span steel roof over a stone plinth.</p></li>
+      <li><svg viewBox="0 0 160 90" aria-hidden="true"><path d="M20 80V42L55 18l35 24v38zM90 80h50V42H90M55 18h50l35 24M45 80V58h20v22M102 54h12v12h-12z"/></svg><div><h3>Three-bedroom bungalow</h3><p>A single-floor family home with a sitting room, kitchen, three bedrooms and a covered veranda at the door.</p><dl class="spec"><dt>Includes</dt><dd>Dressed-stone walls on a raised plinth, steel trusses, iron sheets and a 10,000 litre rainwater tank.</dd><dt>Decide early</dt><dd>Whether the main bedroom has its own bathroom, and whether you may extend later.</dd></dl></div></li>
+      <li><svg viewBox="0 0 160 90" aria-hidden="true"><path d="M15 80V20h130v60zM15 50h130M32 80V62h14v18M73 80V62h14v18M114 80V62h14v18M32 28h14v12H32zM73 28h14v12H73zM114 28h14v12h-14z"/></svg><div><h3>Six-unit rental block</h3><p>Three units on each of two floors, reached by an outside stair and a railed walkway. All six share one foundation and one roof.</p><dl class="spec"><dt>Includes</dt><dd>A foundation designed for your soil, the stair and walkway, and shared water storage.</dd><dt>Decide early</dt><dd>Bedsitters or one-bedroom units, and where parking and drainage will go.</dd></dl></div></li>
+      <li><svg viewBox="0 0 160 90" aria-hidden="true"><path d="M10 80V40L80 18l70 22v40zM10 40h140M35 80V52h50v28M105 54h28v14h-28z"/></svg><div><h3>Farm store and office</h3><p>A lockable store with a wide roller door for loading, and a small office beside it for records and sales.</p><dl class="spec"><dt>Includes</dt><dd>A raised stone plinth against damp, a wide-span steel roof and a loading ramp.</dd><dt>Decide early</dt><dd>The largest vehicle that has to reach the door.</dd></dl></div></li>
     </ul>
   </section>
 
-  <section id="contact" class="wrap block contact">
-    <h2>Have a plot? Let’s walk it.</h2>
-    <p class="lead">Tell us where it is and what you want to build.</p>
-    <div class="actions">
-      <a class="btn" href="mailto:alexgthuku00@gmail.com?subject=Site%20visit%20request">Email us</a>
-      <a class="link" href="tel:+254703602626">+254 703 602 626</a>
+  <section id="contact" class="wrap block side contact">
+    <div>
+      <h2>Have a plot? Let’s walk it.</h2>
+      <p class="lead">Call <a class="link" href="tel:+254703602626">+254 703 602 626</a> or write to <a href="mailto:alexgthuku00@gmail.com">alexgthuku00@gmail.com</a>.</p>
     </div>
+    <form id="enquiry" action="mailto:alexgthuku00@gmail.com" method="post" enctype="text/plain">
+      <label>Your name<input name="name" autocomplete="name" required></label>
+      <label>Phone number<input name="phone" type="tel" autocomplete="tel" required></label>
+      <label>Where is the plot?<input name="location" placeholder="Town or area" required></label>
+      <label>What are you building?<select name="type"><option>A home</option><option>Rental units</option><option>Shops or offices</option><option>Roof or water tank work</option></select></label>
+      <label class="full">Anything we should know?<textarea name="notes" rows="4"></textarea></label>
+      <div class="actions full">
+        <button class="btn" value="whatsapp">Send on WhatsApp</button>
+        <button class="alt" value="email">Send by email</button>
+      </div>
+      <p class="full note">This opens your own app with the message filled in. Press send there.</p>
+    </form>
   </section>
 </main>
 <footer><div class="wrap">Concrete Decision Builders, Nanyuki, Kenya</div></footer>
 <script src="main.js" defer></script>
+<script src="form.js" defer></script>
+<script src="projects.js" defer></script>
 </body>
 </html>

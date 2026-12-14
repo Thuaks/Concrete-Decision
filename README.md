@@ -1,5 +1,7 @@
 # Concrete Decision Builders
 
-Landing page (Three.js + vanilla HTML/CSS), built in phases.
+Landing page for a builder in Nanyuki, Kenya. Three.js with vanilla HTML, CSS and JavaScript, no build step.
 
-Sample content: company name, projects, email and phone are placeholders. Replace before publishing.
+Open `index.html` to run it. Published with GitHub Pages from the root of `main`.
+
+The typical builds are illustrations, not completed projects.
