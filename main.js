@@ -2,13 +2,17 @@
 (async () => {
   const stage = document.getElementById('stage');
   const views = document.getElementById('views');
-  let T, renderer;
+  let T, make;
   try {
     T = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js');
-    renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
+    make = () => new T.WebGLRenderer({ antialias: true, alpha: true });
+    make().dispose();
   } catch { return; } // the SVG drawing stays as the fallback
 
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function view(stage, interactive) {
+    const renderer = make();
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(35, 1, 0.1, 100);
   const sun = new T.DirectionalLight(0xfff2d6, 1.8);
@@ -29,12 +33,14 @@
   for (const n of ['foundation', 'walls', 'trusses', 'sheets']) house.add(stages[n] = new T.Group());
 
   const faces = [], edges = [];
+  const shown = { foundation: 1, walls: 1, trusses: 1, sheets: 1 };
   function part(group, geometry, color) {
     const face = new T.MeshLambertMaterial({ color, polygonOffset: true, polygonOffsetFactor: 1 });
     const edge = new T.LineBasicMaterial({ color: 0x7fa9b8, transparent: true });
     const mesh = new T.Mesh(geometry, face);
     mesh.add(new T.LineSegments(new T.EdgesGeometry(geometry), edge));
     stages[group].add(mesh);
+    face.userData.stage = edge.userData.stage = group;
     faces.push(face); edges.push(edge);
     return mesh;
   }
@@ -63,9 +69,8 @@
     for (const [a, b] of [[[-2, 2.2], [2, 2.2]], [[-2, 2.2], [0, 3.6]], [[0, 3.6], [2, 2.2]], [[0, 2.2], [0, 3.6]]])
       timber.push(new T.Vector3(...a, z), new T.Vector3(...b, z));
   }
-  stages.trusses.add(new T.LineSegments(
-    new T.BufferGeometry().setFromPoints(timber),
-    new T.LineBasicMaterial({ color: 0xf2c230 })));
+  const wood = new T.LineBasicMaterial({ color: 0xf2c230, transparent: true });
+  stages.trusses.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(timber), wood));
 
   const pitch = Math.atan(0.7);
   for (const s of [-1, 1]) {
@@ -78,12 +83,14 @@
   let k = 0, target = 0, queued = false;
   function paint() {
     for (const m of faces) {
-      const see = k < 1;
+      const v = shown[m.userData.stage];
+      const see = k * v < 1;
       if (m.transparent !== see) { m.transparent = see; m.needsUpdate = true; }
-      m.opacity = 0.05 + 0.95 * k;
-      m.depthWrite = k > 0.5;
+      m.opacity = (0.05 + 0.95 * k) * v;
+      m.depthWrite = k * v > 0.5;
     }
-    for (const m of edges) m.opacity = 1 - 0.7 * k;
+    for (const m of edges) m.opacity = (1 - 0.7 * k) * shown[m.userData.stage];
+    wood.opacity = shown.trusses;
   }
   let last = 0;
   function frame(now) {
@@ -107,7 +114,6 @@
   canvas.setAttribute('aria-label', '3D model of a stone house. Use left and right arrow keys to turn it.');
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   stage.replaceChildren(canvas);
-  views.hidden = false;
 
   new ResizeObserver(() => {
     const w = stage.clientWidth, h = stage.clientHeight;
@@ -119,6 +125,22 @@
     camera.updateProjectionMatrix();
     draw();
   }).observe(stage);
+
+  // p runs from 0 to 4: one unit for each building stage.
+  function build(p) {
+    Object.keys(shown).forEach((name, i) => {
+      const v = Math.min(1, Math.max(0, p - i));
+      shown[name] = v;
+      stages[name].visible = v > 0;
+      stages[name].position.y = (1 - v) ** 2 * 1.5;
+    });
+    house.rotation.y = -0.95 + p * 0.15;
+    k = target = 1;
+    paint();
+    draw();
+  }
+  if (!interactive) { canvas.removeAttribute('tabindex'); paint(); return build; }
+  views.hidden = false;
 
   const turn = a => { house.rotation.y += a; draw(); };
   let x = null;
@@ -138,4 +160,29 @@
     draw();
   });
   paint();
+  }
+
+  view(stage, true);
+  if (calm) return;
+
+  const section = document.getElementById('build');
+  const items = section.querySelectorAll('.parts li');
+  section.classList.add('live');
+  document.body.classList.add('moving');
+  const build = view(document.getElementById('build-stage'), false);
+  let waiting = false;
+  function scrolled() {
+    waiting = false;
+    document.body.style.setProperty('--y', Math.min(scrollY, innerHeight));
+    const box = section.getBoundingClientRect();
+    const progress = Math.min(1, Math.max(0, -box.top / (box.height - innerHeight)));
+    const p = Math.min(4, 0.6 + progress * 3.8);
+    build(p);
+    const now = Math.min(3, Math.max(0, Math.ceil(p) - 1));
+    items.forEach((li, i) => li.classList.toggle('on', i === now));
+  }
+  const queue = () => { if (!waiting) { waiting = true; requestAnimationFrame(scrolled); } };
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue);
+  queue();
 })();
