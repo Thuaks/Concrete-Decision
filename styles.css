@@ -15,7 +15,7 @@ a{color:inherit;text-underline-offset:.3em}
 .skip{position:absolute;left:-999px}
 .skip:focus{left:1rem;top:1rem;background:var(--bg-deep);padding:.5rem 1rem;z-index:2}
 h1,h2,h3,dt,.brand{font-family:var(--display);line-height:1.02;text-wrap:balance}
-h1{font-size:clamp(3.25rem,9vw,7rem);font-weight:900}
+h1{font-size:clamp(3rem,min(7vw,13svh),6rem);font-weight:900}
 h2{font-size:clamp(2.5rem,5vw,4rem);font-weight:900;margin-bottom:2.5rem}
 h3,dt{font-size:1.75rem;font-weight:700}
 .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;padding-block:1.25rem}
