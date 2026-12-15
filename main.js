@@ -15,7 +15,7 @@
     const renderer = make();
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(35, 1, 0.1, 100);
-  const sun = new T.DirectionalLight(0xfff2d6, 1.8);
+  const sun = new T.DirectionalLight(0xfff2d6, 2.6);
   sun.position.set(6, 10, 7);
   scene.add(new T.HemisphereLight(0xeef4f2, 0x0a2c40, 1.6), sun);
 
@@ -55,11 +55,11 @@
   part('foundation', new T.BoxGeometry(4.3, 0.35, 6.3), 0x7d7a72).position.y = -0.175;
 
   const gable = [[-2, 0], [2, 0], [2, 2.2], [0, 3.6], [-2, 2.2]];
-  part('walls', wall(gable, [box(-0.5, 0.02, 1, 1.7)]), 0xbdb7a9).position.z = 2.8;
-  part('walls', wall(gable, [box(-0.6, 0.9, 1.2, 0.9)]), 0xbdb7a9).position.z = -3;
+  part('walls', wall(gable, [box(-0.5, 0.02, 1, 1.7)]), 0xd6cebc).position.z = 2.8;
+  part('walls', wall(gable, [box(-0.6, 0.9, 1.2, 0.9)]), 0xd6cebc).position.z = -3;
   const side = [[-2.8, 0], [2.8, 0], [2.8, 2.2], [-2.8, 2.2]];
   for (const x of [1.8, -2]) {
-    const m = part('walls', wall(side, [box(-1.9, 0.9, 1.2, 0.9), box(0.7, 0.9, 1.2, 0.9)]), 0xaaa497);
+    const m = part('walls', wall(side, [box(-1.9, 0.9, 1.2, 0.9), box(0.7, 0.9, 1.2, 0.9)]), 0xc4bca9);
     m.rotation.y = Math.PI / 2;
     m.position.x = x;
   }
@@ -79,8 +79,62 @@
     m.rotation.z = -s * pitch;
   }
 
+  // Joinery, veranda, gutters, tank and stone coursing.
+  const add = (stage, w, h, d, color, x, y, z) => {
+    const mesh = part(stage, new T.BoxGeometry(w, h, d), color);
+    mesh.position.set(x, y, z);
+    return mesh;
+  };
+  const TRIM = 0xf1f5f4, GLASS = 0x245a78, ROOF = 0x8b3f36;
+  add('walls', 0.94, 1.68, 0.08, 0x6b4a32, 0, 0.86, 2.92);
+  for (const x of [-0.52, 0.52]) add('walls', 0.08, 1.76, 0.1, TRIM, x, 0.88, 2.98);
+  add('walls', 1.12, 0.09, 0.1, TRIM, 0, 1.76, 2.98);
+  const pane = (x, z) => {
+    add('walls', 0.04, 0.9, 1.2, GLASS, x * 1.91, 1.35, z);
+    add('walls', 0.07, 0.9, 0.05, TRIM, x * 1.93, 1.35, z);
+    add('walls', 0.16, 0.08, 1.36, TRIM, x * 2.03, 0.86, z);
+  };
+  for (const x of [-1, 1]) for (const z of [-1.3, 1.3]) pane(x, z);
+  add('walls', 1.2, 0.9, 0.04, GLASS, 0, 1.35, -2.91);
+  add('foundation', 2.3, 0.2, 1.1, 0x99948a, 0, -0.1, 3.6);
+  for (const x of [-0.98, 0.98]) add('walls', 0.1, 1.95, 0.1, TRIM, x, 0.97, 3.98);
+  add('sheets', 2.4, 0.07, 1.3, ROOF, 0, 2.08, 3.6).rotation.x = 0.18;
+  add('sheets', 0.22, 0.1, 6.66, ROOF, 0, 3.7, 0);
+  for (const x of [-2.3, 2.3]) add('sheets', 0.1, 0.1, 6.6, TRIM, x, 1.94, 0);
+  const tank = part('sheets', new T.CylinderGeometry(0.5, 0.5, 1.25, 28), 0x33454d);
+  tank.position.set(2.75, 0.3, -2.2);
+  function rule(stage, pts) {
+    const material = new T.LineBasicMaterial({ color: 0x0a2c40, transparent: true });
+    material.userData.stage = stage;
+    edges.push(material);
+    stages[stage].add(new T.LineSegments(new T.BufferGeometry().setFromPoints(pts.map(p => new T.Vector3(...p))), material));
+  }
+  const courses = [], ribs = [];
+  for (let y = 0.25; y < 2.2; y += 0.25) {
+    const low = y > 0.9 && y < 1.8;
+    for (const x of [-2.008, 2.008])
+      for (const [a, b] of low ? [[-3, -1.9], [-0.7, 0.7], [1.9, 3]] : [[-3, 3]]) courses.push([x, y, a], [x, y, b]);
+    for (const [a, b] of y < 1.75 ? [[-2, -0.56], [0.56, 2]] : [[-2, 2]]) courses.push([a, y, 3.008], [b, y, 3.008]);
+  }
+  for (let z = -3.15; z <= 3.16; z += 0.3) for (const s of [-1, 1]) ribs.push([0, 3.7, z], [s * 2.3, 2.09, z]);
+  rule('walls', courses);
+  rule('sheets', ribs);
+
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7 });
+  house.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+  const shade = new T.ShadowMaterial({ color: 0x031622 });
+  const floor = new T.Mesh(new T.PlaneGeometry(14, 14), shade);
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = -0.34;
+  floor.receiveShadow = true;
+  house.add(floor);
+
   // k: 0 = drawing, 1 = built. All materials fade together.
-  let k = 0, target = 0, queued = false;
+  let k = 1, target = 1, queued = false;
   function paint() {
     for (const m of faces) {
       const v = shown[m.userData.stage];
@@ -91,6 +145,7 @@
     }
     for (const m of edges) m.opacity = (1 - 0.7 * k) * shown[m.userData.stage];
     wood.opacity = shown.trusses;
+    shade.opacity = 0.45 * k * shown.foundation;
   }
   let last = 0;
   function frame(now) {
@@ -119,7 +174,7 @@
     const w = stage.clientWidth, h = stage.clientHeight;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    const d = 15.5 * Math.max(1, 1.25 / camera.aspect);
+    const d = 14.5 * Math.max(1, 1.25 / camera.aspect);
     camera.position.set(0, 1.4 + d * 0.33, d);
     camera.lookAt(0, 1.4, 0);
     camera.updateProjectionMatrix();
