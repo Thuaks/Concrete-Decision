@@ -214,3 +214,9 @@ fieldset input:focus-visible+span{outline:3px solid var(--text);outline-offset:2
 }
 @media (max-width:23rem){nav{gap:0;padding:.25rem}nav a{padding:.5rem .4rem;font-size:.875rem}}
 @media (max-width:51.99rem){.contact form{margin-top:1.5rem}}
+/* Process: deep blueprint with a faint drawing grid */
+.process{position:relative;isolation:isolate;background:var(--bg-deep);color:var(--text)}
+.process::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.1;background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% 4rem,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/4rem 100%;mask-image:linear-gradient(transparent,#000 35%,#000 65%,transparent)}
+.process p{color:var(--muted)}
+.process h3{color:var(--c)}
+.process .steps li::before{color:var(--bg-deep);box-shadow:0 8px 18px var(--shadow)}
