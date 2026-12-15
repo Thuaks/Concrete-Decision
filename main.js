@@ -30,10 +30,10 @@
 
   // Named stages, ready for the scroll sequence in Phase 3.
   const stages = {};
-  for (const n of ['foundation', 'walls', 'trusses', 'sheets']) house.add(stages[n] = new T.Group());
+  for (const n of ['foundation', 'walls', 'trusses', 'sheets', 'finishes', 'scaffold']) house.add(stages[n] = new T.Group());
 
   const faces = [], edges = [];
-  const shown = { foundation: 1, walls: 1, trusses: 1, sheets: 1 };
+  const shown = { foundation: 1, walls: 1, trusses: 1, sheets: 1, finishes: 1, scaffold: 0 };
   function part(group, geometry, color) {
     const face = new T.MeshLambertMaterial({ color, polygonOffset: true, polygonOffsetFactor: 1 });
     const edge = new T.LineBasicMaterial({ color: 0x7fa9b8, transparent: true });
@@ -120,6 +120,19 @@
   rule('walls', courses);
   rule('sheets', ribs);
 
+  // Scaffolding along the visible side, used only while building.
+  for (const z of [-1.1, 0.4, 1.9, 3.2]) add('scaffold', 0.08, 2.7, 0.08, 0xc99a4b, 2.5, 1.35, z);
+  for (const y of [1.1, 2.15]) add('scaffold', 0.5, 0.07, 4.5, 0xc99a4b, 2.35, y, 1.05);
+  // Garden: path, hedges and trees.
+  for (const z of [4.45, 5.05, 5.65]) add('finishes', 0.9, 0.08, 0.45, 0xcfc6b4, 0, -0.3, z);
+  for (const x of [-1.75, 1.75]) add('finishes', 1.1, 0.35, 0.4, 0x4f8a5b, x, -0.17, 3.7);
+  for (const [x, z, size] of [[-3.6, 2.6, 0.8], [3.9, 1.2, 0.65], [-3.3, -3, 0.95]]) {
+    part('finishes', new T.CylinderGeometry(0.09, 0.13, 1.3, 8), 0x6b4a32).position.set(x, 0.3, z);
+    part('finishes', new T.IcosahedronGeometry(size, 1), 0x5f9e68).position.set(x, 0.85 + size, z);
+  }
+  stages.scaffold.visible = false;
+  const glass = faces.filter(f => f.color.getHex() === GLASS);
+
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   sun.castShadow = true;
@@ -174,22 +187,33 @@
     const w = stage.clientWidth, h = stage.clientHeight;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    const d = 14.5 * Math.max(1, 1.25 / camera.aspect);
+    const d = 15.8 * Math.max(1, 1.05 / camera.aspect);
     camera.position.set(0, 1.4 + d * 0.33, d);
     camera.lookAt(0, 1.4, 0);
     camera.updateProjectionMatrix();
     draw();
   }).observe(stage);
 
-  // p runs from 0 to 4: one unit for each building stage.
+  // p runs from 0 to 5: one unit for each building stage.
+  const clamp = v => Math.min(1, Math.max(0, v));
   function build(p) {
-    Object.keys(shown).forEach((name, i) => {
-      const v = Math.min(1, Math.max(0, p - i));
+    ['foundation', 'walls', 'trusses', 'sheets', 'finishes'].forEach((name, i) => {
+      const v = clamp(p - i), group = stages[name];
       shown[name] = v;
-      stages[name].visible = v > 0;
-      stages[name].position.y = (1 - v) ** 2 * 1.5;
+      group.visible = v > 0;
+      // Walls and garden grow from the ground; the roof drops into place.
+      if (name === 'walls' || name === 'finishes') group.scale.y = 0.02 + 0.98 * v;
+      else if (name !== 'trusses') group.position.y = (1 - v) ** 2 * 1.5;
     });
-    house.rotation.y = -0.95 + p * 0.15;
+    const frame = stages.trusses.children[0].geometry;
+    frame.setDrawRange(0, Math.ceil(shown.trusses * frame.attributes.position.count / 2) * 2);
+    shown.scaffold = Math.min(clamp(p - 1), clamp((4.3 - p) * 2.5));
+    stages.scaffold.visible = shown.scaffold > 0;
+    for (const f of glass) {
+      f.emissive.setHex(0xffc45c);
+      f.emissiveIntensity = shown.finishes * 0.8;
+    }
+    house.rotation.y = -1.05 + p * 0.09;
     k = target = 1;
     paint();
     draw();
@@ -231,9 +255,10 @@
     document.body.style.setProperty('--y', Math.min(scrollY, innerHeight));
     const box = section.getBoundingClientRect();
     const progress = Math.min(1, Math.max(0, -box.top / (box.height - innerHeight)));
-    const p = Math.min(4, 0.6 + progress * 3.8);
+    const p = Math.min(5, 0.6 + progress * 4.9);
     build(p);
-    const now = Math.min(3, Math.max(0, Math.ceil(p) - 1));
+    section.style.setProperty('--done', p / 5);
+    const now = Math.min(4, Math.max(0, Math.ceil(p) - 1));
     items.forEach((li, i) => li.classList.toggle('on', i === now));
   }
   const queue = () => { if (!waiting) { waiting = true; requestAnimationFrame(scrolled); } };

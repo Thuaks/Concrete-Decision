@@ -220,3 +220,9 @@ fieldset input:focus-visible+span{outline:3px solid var(--text);outline-offset:2
 .process p{color:var(--muted)}
 .process h3{color:var(--c)}
 .process .steps li::before{color:var(--bg-deep);box-shadow:0 8px 18px var(--shadow)}
+.progress{display:none}
+.live .progress{display:block;height:.45rem;margin-bottom:1.25rem;border-radius:1rem;background:var(--surface);overflow:hidden}
+.live .progress::after{content:"";display:block;height:100%;background:linear-gradient(90deg,#7FD1C1,var(--accent));transform-origin:left;transform:scaleX(var(--done,0))}
+.build.live{height:320svh}
+.live .parts{gap:.75rem}
+@media (max-width:40rem){.live .stage{height:44svh}.live .parts{min-height:6.5rem}}
