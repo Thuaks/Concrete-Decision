@@ -226,3 +226,9 @@ fieldset input:focus-visible+span{outline:3px solid var(--text);outline-offset:2
 .build.live{height:320svh}
 .live .parts{gap:.75rem}
 @media (max-width:40rem){.live .stage{height:44svh}.live .parts{min-height:6.5rem}}
+/* Enquiry fields: recessed blueprint instead of white */
+form input:not([type=radio]),form textarea{background:var(--bg-deep);color:var(--text);border:1.5px solid color-mix(in srgb,var(--line) 45%,transparent);border-radius:.75rem;caret-color:var(--accent);transition:border-color .2s ease}
+form input:not([type=radio]):hover,form textarea:hover{border-color:var(--line)}
+form input:not([type=radio]):focus,form textarea:focus{border-color:var(--accent)}
+form input::placeholder{color:var(--muted);opacity:.8}
+form input:autofill{box-shadow:0 0 0 3rem var(--bg-deep) inset;-webkit-text-fill-color:var(--text)}
