@@ -180,3 +180,37 @@ form{padding:clamp(1.25rem,3vw,2rem);border-radius:1.5rem;background:linear-grad
 .alt{background:var(--bg-deep)}
 footer{padding-block:2rem}
 @media (max-width:40rem){h1{font-size:2.5rem}.rows dd{padding-left:0}.stage{height:clamp(15rem,42svh,22rem)}}
+/* Navigation */
+nav{gap:.25rem;padding:.35rem;border-radius:3rem;background:var(--bg-deep);box-shadow:0 8px 20px var(--shadow)}
+nav a{display:flex;align-items:center;justify-content:center;white-space:nowrap;padding:.55rem 1.1rem;border-radius:2rem;font-weight:500;transition:background .2s ease,color .2s ease}
+nav a:hover{text-decoration:none;background:var(--surface-raised)}
+nav a:last-child{background:var(--accent);color:var(--bg-deep);font-weight:600}
+/* Contact */
+.contact h2 em{font-style:normal;color:var(--accent);display:block}
+.ways{display:grid;gap:.75rem}
+.way{display:flex;align-items:center;gap:1rem;min-width:0;padding:.85rem 1rem;border-radius:1rem;text-decoration:none;background:color-mix(in srgb,var(--c) 13%,transparent);transition:transform .25s ease,background .25s ease}
+.way:hover{transform:translateX(6px);background:color-mix(in srgb,var(--c) 24%,transparent)}
+.way svg{flex:none;width:2.75rem;height:2.75rem;padding:.65rem;border-radius:50%;background:var(--c);color:var(--bg-deep)}
+.way span{min-width:0;overflow-wrap:anywhere;color:var(--muted);line-height:1.35}
+.way b{display:block;color:var(--text)}
+form{align-content:start;gap:1rem}
+fieldset{border:0;display:flex;flex-wrap:wrap;gap:.5rem;min-width:0}
+legend{font-weight:500;margin-bottom:.5rem}
+fieldset label{display:block;position:relative;cursor:pointer}
+fieldset input{position:absolute;opacity:0;width:1px;height:1px}
+fieldset span{display:block;white-space:nowrap;padding:.55rem 1rem;border-radius:2rem;background:var(--bg-deep);transition:background .2s ease,color .2s ease}
+fieldset input:checked+span{background:var(--accent);color:var(--bg-deep);font-weight:600}
+fieldset input:focus-visible+span{outline:3px solid var(--text);outline-offset:2px}
+@media (max-width:40rem){
+  nav{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;width:100%}
+  nav a{padding:.55rem .65rem;font-size:.95rem}
+  .hero{gap:1rem}
+  .hero>div:first-child{display:contents}
+  .hero h1{order:0}
+  .hero .house{order:1}
+  .hero .lead,.hero .facts,.hero .actions{order:2;margin-block:0}
+  .hero .stage{height:clamp(14rem,36svh,19rem)}
+  .actions .btn,form .alt{flex:1 1 100%;justify-content:center}
+}
+@media (max-width:23rem){nav{gap:0;padding:.25rem}nav a{padding:.5rem .4rem;font-size:.875rem}}
+@media (max-width:51.99rem){.contact form{margin-top:1.5rem}}
