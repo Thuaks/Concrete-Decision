@@ -118,3 +118,31 @@ button.btn,.alt{font:600 1.0625rem var(--body);border:0;cursor:pointer}
 .spec dt{font:600 1rem var(--body);color:var(--text);margin-top:.6rem}
 .projects img{max-width:24rem;margin-inline:auto}
 @media (min-width:52rem){.projects li{grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:3rem}}
+.brand{display:flex;align-items:center;gap:.6rem;white-space:nowrap;font-size:clamp(1.15rem,5.2vw,2.1rem);line-height:1}
+.brand svg{width:1.15em;height:1.15em;flex:none}
+.brand em{font-style:normal;color:var(--accent)}
+.projects{gap:clamp(3rem,7vw,5rem)}
+.projects>li{--c:var(--accent)}
+.projects>li:nth-child(2){--c:#7FD1C1}
+.projects>li:nth-child(3){--c:#F59A7A}
+.plate{border-radius:1.5rem;padding:.5rem;background:linear-gradient(145deg,color-mix(in oklab,var(--c) 40%,var(--bg)),color-mix(in oklab,var(--c) 22%,var(--bg)) 40%,color-mix(in oklab,var(--c) 8%,var(--bg)) 75%,var(--bg-deep));box-shadow:0 20px 40px var(--shadow);transition:transform .35s ease}
+.projects>li:hover .plate{transform:translateY(-6px)}
+.projects .plate img{max-width:100%}
+.projects .plate svg{display:block;margin:auto;stroke:var(--c);padding:1.5rem 0}
+.projects h3{color:var(--c);font-size:clamp(2rem,4vw,2.75rem);margin-bottom:.5rem}
+.projects p{color:var(--text)}
+.projects .chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-block:1.25rem}
+.chips span{white-space:nowrap;font-size:.95rem;font-weight:500;padding:.3rem .8rem;border-radius:2rem;background:color-mix(in srgb,var(--c) 18%,transparent)}
+.projects .ask{color:var(--muted)}
+.ask b{display:block;color:var(--c)}
+@media (min-width:52rem){
+  .projects>li{grid-template-columns:repeat(2,minmax(0,1fr));gap:3.5rem}
+  .projects>li:nth-child(even) .plate{order:2}
+}
+@media (prefers-reduced-motion:no-preference){
+  .plate img{animation:float 6s ease-in-out infinite alternate}
+  .projects>li:nth-child(2) img{animation-delay:-2s}
+  .projects>li:nth-child(3) img{animation-delay:-4s}
+}
+@media (prefers-reduced-motion:reduce){.plate{transition:none}.projects>li:hover .plate{transform:none}}
+@keyframes float{from{translate:0 -6px}to{translate:0 6px}}
